@@ -1,6 +1,6 @@
 FROM node:24-bookworm-slim
 
-ARG T3_VERSION=0.1.5
+ARG T3_VERSION=0.1.17
 ARG CODEX_VERSION=0.130.0
 
 RUN apt-get update \

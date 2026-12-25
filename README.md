@@ -1,6 +1,6 @@
 # T3 Code on Dokploy
 
-This is a headless T3 Code server with the Codex CLI, running as a non-root user. T3 Code, provider credentials, Git configuration, and projects under `/home/node` persist in a Docker named volume. The image pins T3 Code 0.1.5 and Codex CLI 0.130.0; change the Dockerfile versions and rebuild to update. T3's npm launcher downloads its matching server release from GitHub on first start, so the server needs outbound network access.
+This is a headless T3 Code server with the Codex CLI, running as a non-root user. T3 Code, provider credentials, Git configuration, and projects under `/home/node` persist in a Docker named volume. The image pins T3 Code 0.1.17 and Codex CLI 0.130.0; change the Dockerfile versions and rebuild to update. T3's npm launcher downloads its matching server release from GitHub on first start, so the server needs outbound network access.
 
 ## Deploy
 
