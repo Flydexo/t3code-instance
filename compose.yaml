@@ -12,5 +12,24 @@ services:
     volumes:
       - t3_home:/home/node
 
+  factory-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    entrypoint: ["/usr/local/bin/factory-worker-entrypoint"]
+    environment:
+      FACTORY_HUB_URL: "https://factory.flydexo.com"
+      FACTORY_API_TOKEN: "${FACTORY_API_TOKEN:-}"
+      WORKER_ID: "server-t3code"
+      WORKER_KIND: "server"
+      WORKER_PRIORITY: "50"
+      WORKER_CONCURRENCY: "3"
+    volumes:
+      - t3_home:/home/node
+    depends_on:
+      - t3code
+
 volumes:
   t3_home:
