@@ -31,6 +31,34 @@ if [ ! -f /root/.ssh/known_hosts ] || ! ssh-keygen -F github.com -f /root/.ssh/k
     ssh-keyscan -t ed25519,rsa github.com >> /root/.ssh/known_hosts 2>/dev/null
 fi
 
+# Fix T3 Code server address for container networking.
+# Both containers share the t3_home volume. The T3 Code server writes
+# server-runtime.json with origin=http://127.0.0.1:3773 (correct for itself,
+# wrong for this worker container). Rewrite origin/host to the Docker service
+# name so the t3 CLI in this container can reach the T3 Code server.
+T3_SERVER_URL="${T3CODE_SERVER_URL:-http://t3code:3773}"
+T3_RUNTIME_JSON="$HOME/.t3/userdata/server-runtime.json"
+if [ -f "$T3_RUNTIME_JSON" ]; then
+    # Wait for the T3 Code server to accept connections (up to 60s).
+    for _i in $(seq 1 60); do
+        if curl -fsS -m 2 -o /dev/null "$T3_SERVER_URL/" 2>/dev/null; then
+            break
+        fi
+        sleep 1
+    done
+    python3 -c "
+import json
+p = '$T3_RUNTIME_JSON'
+with open(p) as f:
+    d = json.load(f)
+d['origin'] = '$T3_SERVER_URL'
+d['host'] = 't3code'
+with open(p, 'w') as f:
+    json.dump(d, f)
+print(f'Updated server-runtime.json: origin={d[\"origin\"]}')
+"
+fi
+
 # Clone or update the agent-infra checkout.
 if [ ! -d "$HOME/agent-infra/.git" ]; then
     git clone "$AGENT_INFRA_REPO" "$HOME/agent-infra"
