@@ -15,16 +15,20 @@ export HOME FACTORY_HUB_URL FACTORY_API_TOKEN
 PATH="$HOME/.t3/bin:$HOME/.local/bin:$PATH"
 export PATH
 
-# Ensure SSH is set up for GitHub access. The shared volume may have keys
-# owned by a different UID; the worker runs as root so we fix ownership.
-mkdir -p "$HOME/.ssh"
-chmod 700 "$HOME/.ssh"
+# SSH and gh resolve the home directory from /etc/passwd, not $HOME.
+# Running as root, they look in /root/ — so we point them at the shared
+# volume's config and copy SSH keys where root's SSH expects them.
+export GH_CONFIG_DIR="$HOME/.config/gh"
+
+mkdir -p /root/.ssh
+chmod 700 /root/.ssh
 if [ -f "$HOME/.ssh/id_ed25519" ]; then
-    chown root:root "$HOME/.ssh/"* 2>/dev/null || true
-    chmod 600 "$HOME/.ssh/id_ed25519"
+    cp "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_ed25519.pub" /root/.ssh/
+    chmod 600 /root/.ssh/id_ed25519
+    chmod 644 /root/.ssh/id_ed25519.pub
 fi
-if [ ! -f "$HOME/.ssh/known_hosts" ] || ! ssh-keygen -F github.com -f "$HOME/.ssh/known_hosts" >/dev/null 2>&1; then
-    ssh-keyscan -t ed25519,rsa github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+if [ ! -f /root/.ssh/known_hosts ] || ! ssh-keygen -F github.com -f /root/.ssh/known_hosts >/dev/null 2>&1; then
+    ssh-keyscan -t ed25519,rsa github.com >> /root/.ssh/known_hosts 2>/dev/null
 fi
 
 # Clone or update the agent-infra checkout.
