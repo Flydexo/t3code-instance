@@ -6,6 +6,7 @@ ARG CODEX_VERSION=0.130.0
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl git openssh-client procps ripgrep tar coreutils \
     && rm -rf /var/lib/apt/lists/* \
+    && git config --system --add safe.directory '*' \
     && npm install --global "@openai/codex@${CODEX_VERSION}" \
     && mkdir -p /home/node/workspace
 

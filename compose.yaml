@@ -7,6 +7,8 @@ services:
     init: true
     expose:
       - "3773"
+    environment:
+      T3CODE_SERVER_BROWSER_SANDBOX: "0"
     volumes:
       - t3_home:/home/node
 
