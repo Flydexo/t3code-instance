@@ -38,6 +38,13 @@ fi
 # name so the t3 CLI in this container can reach the T3 Code server.
 T3_SERVER_URL="${T3CODE_SERVER_URL:-http://t3code:3773}"
 T3_RUNTIME_JSON="$HOME/.t3/userdata/server-runtime.json"
+
+# Wait for the T3 Code server to write server-runtime.json (up to 90s).
+for _i in $(seq 1 90); do
+    [ -f "$T3_RUNTIME_JSON" ] && break
+    sleep 1
+done
+
 if [ -f "$T3_RUNTIME_JSON" ]; then
     # Wait for the T3 Code server to accept connections (up to 60s).
     for _i in $(seq 1 60); do
